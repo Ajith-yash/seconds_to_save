@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SECONDS TO SAVE — Live Google Maps Emergency Corridor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F3F5F7;
+      --surface: #FFFFFF;
+      --surface-muted: #F1F4F8;
+      --border: #DFE5ED;
+      --text: #182334;
+      --muted: #68758A;
+      --red: #EC0016;
+      --red-dark: #C80012;
+      --red-soft: #FFF0F1;
+      --red-border: #FECDD3;
+      --green: #12804A;
+      --green-soft: #ECFDF3;
+      --green-border: #A7F3D0;
+      --indigo: #4338CA;
+      --indigo-soft: #EEF2FF;
+      --amber: #B45309;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+      --shadow: 0 5px 20px rgba(24, 35, 52, 0.14);
+      --shadow-sm: 0 1px 4px rgba(24, 35, 52, 0.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--red);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .nav-pill.active {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+
+    /* Buttons & Badges */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-sm { padding: 7px 13px; font-size: 12.5px; }
+    .btn-full { width: 100%; height: 46px; font-size: 14px; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-red:hover:not(:disabled) { background: var(--red-dark); }
+    .btn-dark { background: var(--text); color: #fff; }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-muted); }
+    .btn-red-outline { background: #fff; border-color: var(--red-border); color: var(--red); }
+    .btn-red-outline:hover:not(:disabled) { background: var(--red-soft); }
+    .btn-light { background: #fff; color: var(--red); font-weight: 700; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .badge-red { background: var(--red-soft); color: var(--red); border-color: var(--red-border); }
+    .badge-indigo { background: var(--indigo-soft); color: var(--indigo); border-color: #C7D2FE; }
+    .badge-green { background: var(--green-soft); color: var(--green); border-color: var(--green-border); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .badge-neutral { background: var(--surface-muted); color: var(--muted); border-color: var(--border); }
+
+    /* ================= LOGIN VIEW ================= */
+    .login-shell {
+      position: relative;
+      min-height: calc(100vh - 55px);
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .hero-banner {
+      position: relative;
+      width: 100%;
+      height: 400px;
+      overflow: hidden;
+      background: #182334;
+    }
+    .hero-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 42%;
+      display: block;
+    }
+    .hero-fade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, rgb(243,245,247) 0%, rgba(243,245,247,0.35) 28%, rgba(24,35,52,0.15) 100%);
+      pointer-events: none;
+    }
+    .login-container {
+      max-width: 1120px;
+      margin: -180px auto 48px;
+      padding: 0 20px;
+      position: relative;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 28px;
+      align-items: end;
+    }
+    .auth-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+    .role-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-muted);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 20px;
+    }
+    .role-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .role-tab.active {
+      background: var(--surface);
+      color: var(--red);
+      box-shadow: 0 1px 4px rgba(24, 35, 52, 0.08);
+    }
+    .auth-card h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; }
+    .auth-subtitle { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
+    .input-wrap { position: relative; margin-bottom: 12px; }
+    .input-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      display: inline-flex;
+      pointer-events: none;
+    }
+    .input-field {
+      width: 100%;
+      height: 46px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 0 40px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .pw-toggle {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px;
+      display: inline-flex;
+    }
+    .auth-footer-row {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .link-btn {
+      border: none;
+      background: transparent;
+      color: var(--red);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* ================= WORKSPACE ================= */
+    .workspace {
+      max-width: 1180px;
+      margin: 20px auto 52px;
+      padding: 0 20px;
+      display: grid;
+      gap: 14px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .mode-card {
+      text-align: left;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .mode-card.active-emergency {
+      border-color: #FCA5A5;
+      background: #FFFDFD;
+      box-shadow: 0 2px 10px rgba(236, 0, 22, 0.08);
+    }
+    .mode-card.active-normal {
+      border-color: #93C5FD;
+      background: #F8FBFF;
+    }
+    .mode-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .mode-card strong { display: block; font-size: 14px; color: var(--text); margin-bottom: 2px; }
+    .mode-card span { display: block; font-size: 12px; color: var(--muted); }
+
+    .profile-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .profile-top h2 { margin: 0 0 2px; font-size: 16.5px; }
+    .profile-sub { margin: 0 0 10px; font-size: 12.5px; color: var(--muted); }
+    .profile-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .profile-status { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--green); }
+    .profile-actions { display: flex; gap: 8px; }
+
+    .map-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .map-card-header h2 { margin: 0 0 2px; font-size: 16.5px; }
+    .map-card-header p { margin: 0; font-size: 12.5px; color: var(--muted); }
+    .map-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .key-bar {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: #78350F;
+    }
+    .key-bar-input { display: flex; gap: 8px; flex: 1; min-width: 240px; max-width: 480px; }
+    .key-bar input {
+      flex: 1;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid #F59E0B;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: #fff;
+    }
+
+    .map-wrap {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: #E8EDF2;
+    }
+    .map-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      padding: 24px;
+      background: linear-gradient(135deg, #F1F5F9 0%, #E2E8F0 100%);
+    }
+    .map-fallback h3 { margin: 0; font-size: 16px; }
+    .map-fallback p { margin: 0; font-size: 13px; color: var(--muted); max-width: 520px; line-height: 1.5; }
+
+    .route-select-row {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .route-select-row label { font-size: 13px; font-weight: 500; color: var(--muted); }
+    .route-select {
+      width: 100%;
+      height: 40px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 0 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .kpi-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #FAFBFD;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+    .kpi-value { font-size: 16px; font-weight: 700; color: var(--text); }
+
+    /* Receivers in the Way List */
+    .receivers-way-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .receiver-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #FAFBFD;
+      flex-wrap: wrap;
+    }
+    .receiver-row.in-corridor {
+      border-color: var(--red-border);
+      background: var(--red-soft);
+    }
+    .receiver-row strong { font-size: 13.5px; display: block; }
+    .receiver-row small { font-size: 12px; color: var(--muted); }
+
+    /* Hospital Search */
+    .search-row { display: flex; gap: 10px; margin-top: 10px; }
+    .search-input {
+      flex: 1;
+      height: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 0 14px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .hospital-list {
+      margin-top: 12px;
+      display: grid;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .hospital-item {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #FAFBFD;
+      cursor: pointer;
+    }
+    .hospital-item:hover, .hospital-item.selected {
+      border-color: var(--red);
+      background: var(--red-soft);
+    }
+    .hospital-item strong { display: block; font-size: 13.5px; }
+    .hospital-item small { color: var(--muted); font-size: 12px; }
+
+    /* Journey Controls */
+    .journey-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .journey-header h2 { margin: 0 0 2px; font-size: 16.5px; }
+    .journey-header p { margin: 0; font-size: 12.5px; color: var(--muted); }
+    .journey-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* Receiver Console + Emergency Banner */
+    .emergency-siren-banner {
+      background: var(--red);
+      color: #fff;
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: 0 6px 20px rgba(236, 0, 22, 0.28);
+      animation: pulseBorder 1.2s infinite alternate;
+    }
+    @keyframes pulseBorder {
+      from { box-shadow: 0 0 0 0 rgba(236, 0, 22, 0.45); }
+      to { box-shadow: 0 0 0 8px rgba(236, 0, 22, 0); }
+    }
+    .receiver-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .alert-card-live {
+      border: 1px solid var(--red-border);
+      background: var(--red-soft);
+      border-radius: 10px;
+      padding: 14px;
+      display: grid;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .alert-card-live strong { color: var(--red); font-size: 14.5px; }
+    .alert-card-live small { color: var(--muted); font-size: 12px; }
+
+    .quota-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      z-index: 60;
+      max-width: 380px;
+    }
+
+    @media (max-width: 900px) {
+      .login-container, .mode-grid, .kpi-grid, .receiver-grid {
+        grid-template-columns: 1fr;
+      }
+      .login-container { margin-top: -110px; }
+      .hero-banner { height: 290px; }
+      .route-select-row { grid-template-columns: 1fr; gap: 6px; }
+      .search-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </span>
+        <span>SECONDS TO SAVE</span>
+      </a>
+      <div class="nav-pills" role="tablist">
+        <button type="button" class="nav-pill" data-view="login">Switch Account</button>
+        <button type="button" class="nav-pill active" data-view="driver">Driver Map</button>
+        <button type="button" class="nav-pill" data-view="receiver">Receiver Alerts</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: LOGIN ==================== -->
+  <section id="view-login" class="login-shell hidden">
+    <div class="hero-banner">
+      <img src="https://framerusercontent.com/images/RTJWzOGaNsdcB0v43JcFZwoEH0M.jpg?width=1200&height=800" alt="Emergency Ambulance">
+      <div class="hero-fade"></div>
+    </div>
+    <div class="login-container">
+      <div class="auth-card">
+        <div class="role-tabs">
+          <button type="button" class="role-tab active" id="tab-receiver">Receiver Account</button>
+          <button type="button" class="role-tab" id="tab-driver">Ambulance Driver</button>
+        </div>
+        <h1 id="auth-heading">Welcome Back</h1>
+        <p class="auth-subtitle" id="auth-sub">Sign in with a unique email for each device/account</p>
+        <form id="auth-form">
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+              </svg>
+            </span>
+            <input id="auth-email" type="email" class="input-field" placeholder="Email Address (e.g. receiver1@mail.com)" required>
+          </div>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </span>
+            <input id="auth-password" type="password" class="input-field" placeholder="Password" required>
+            <button type="button" class="pw-toggle" id="toggle-pw-btn" aria-label="Show password">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <button type="submit" class="btn btn-red btn-full" id="auth-submit-btn">Sign In</button>
+        </form>
+        <div class="auth-footer-row">
+          <button type="button" class="link-btn" id="toggle-mode-btn">Create Local Account</button>
+          <span class="badge badge-green">Cross-Device Sync Ready</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h2 style="margin:0 0 8px;">Testing Two Different Accounts</h2>
+        <p style="margin:0;font-size:13.5px;color:var(--muted);line-height:1.6;">
+          1. Log in as <strong>Account A</strong> (e.g. <code>driver@demo.com</code>) under <strong>Ambulance Driver</strong> on Device 1.<br>
+          2. Log in as <strong>Account B</strong> (e.g. <code>citizen@demo.com</code>) under <strong>Receiver Account</strong> on Device 2 (or an Incognito window) and tap <strong>Share My Live Location</strong> + <strong>Enable Sound &amp; Alerts</strong>.<br>
+          3. The Driver Map immediately shows Account B's live pin and alerts Account B with an emergency siren + voice message (never sending to Account A).
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 2: DRIVER MAP & RECEIVERS IN THE WAY ==================== -->
+  <section id="view-driver" class="workspace">
+    <div id="db-warning-bar" class="key-bar hidden">
+      <span><strong>Cross-Device Sync Notice:</strong> Add <code>DATABASE_URL</code> (your Neon PostgreSQL URI) in Vercel Environment Variables to sync receivers and alerts across different devices/accounts.</span>
+    </div>
+
+    <div class="mode-grid">
+      <button type="button" class="mode-card active-emergency" id="mode-emergency-btn">
+        <span class="mode-icon" style="background:var(--red-soft);color:var(--red);">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </span>
+        <div>
+          <strong>Route-Based Emergency Journey</strong>
+          <span>Alerts other receiver accounts within 300 m ahead along the road route.</span>
+        </div>
+      </button>
+      <button type="button" class="mode-card" id="mode-normal-btn">
+        <span class="mode-icon" style="background:var(--surface-muted);color:var(--muted);">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+          </svg>
+        </span>
+        <div>
+          <strong>Google Maps Navigation</strong>
+          <span>Road-network routing powered by Google Maps Platform (Demo Key).</span>
+        </div>
+      </button>
+    </div>
+
+    <!-- Driver Profile -->
+    <div class="panel">
+      <div class="profile-top">
+        <div>
+          <h2>Driver &amp; Ambulance Profile</h2>
+          <p class="profile-sub" id="driver-identity">Primary Duty Ambulance Driver (driver@seconds-to-save.local)</p>
+          <div class="profile-badges">
+            <span class="badge badge-red">Vehicle: TN-01-EM-0108</span>
+            <span class="badge badge-indigo">Service: Chennai Emergency Medical Services</span>
+            <span class="badge badge-green">Verified Driver</span>
+          </div>
+          <p class="profile-status" id="driver-status-line">Ready. Alerts are sent only to OTHER active receiver accounts (never to your own account).</p>
+        </div>
+        <div class="profile-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="disconnect-gps-btn">Disconnect GPS</button>
+          <button type="button" class="btn btn-red-outline btn-sm" id="driver-logout-btn">Log out</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Map & Corridor -->
+    <div class="panel">
+      <div class="map-card-header">
+        <div>
+          <h2>Live route &amp; 300m alert corridor</h2>
+          <p id="map-subtitle">Enable location to locate the ambulance and see receivers sharing their location.</p>
+        </div>
+        <div class="map-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="use-gps-btn">Use my GPS</button>
+          <button type="button" class="btn btn-outline btn-sm" id="find-hospitals-btn">Find hospitals</button>
+          <button type="button" class="btn btn-outline btn-sm" id="refresh-receivers-btn">Refresh Receivers</button>
+        </div>
+      </div>
+
+      <div class="map-wrap">
+        <div id="google-map" style="width:100%;height:100%;"></div>
+        <div id="map-fallback" class="map-fallback">
+          <h3 id="fallback-title">Loading Google Maps...</h3>
+          <p id="fallback-text">Maps API key is loaded securely from Vercel Environment Variables (<code>GOOGLE_MAPS_API_KEY</code>).</p>
+        </div>
+      </div>
+
+      <div class="route-select-row">
+        <label for="route-alternatives">Route alternatives</label>
+        <select id="route-alternatives" class="route-select" disabled>
+          <option value="">Calculate a route first</option>
+        </select>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">Remaining distance</div>
+          <div class="kpi-value" id="kpi-distance">—</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Estimated road ETA</div>
+          <div class="kpi-value" id="kpi-eta">—</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Receivers in 300m way</div>
+          <div class="kpi-value" id="kpi-receivers">0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">GPS status</div>
+          <div class="kpi-value" id="kpi-gps">Not started</div>
+        </div>
+      </div>
+
+      <div class="quota-note">
+        <span>Demo Key session calls — Places: <strong id="quota-places">0</strong> | Routes: <strong id="quota-routes">0</strong> (cached)</span>
+        <span>Map pins: <strong>A</strong> = Ambulance, <strong>H</strong> = Hospital, <strong>!</strong> = Receiver in 300m way, <strong>R</strong> = Other active receiver</span>
+      </div>
+    </div>
+
+    <!-- Live Receivers in the Way Panel -->
+    <div class="panel">
+      <div class="map-card-header" style="margin-bottom:4px;">
+        <div>
+          <h2>Receivers on the Road (Live Location Feed)</h2>
+          <p>Shows other accounts actively sharing their location. Receivers within 300 m of the ambulance or route are highlighted in red.</p>
+        </div>
+        <span class="badge badge-indigo" id="total-receivers-badge">0 active receivers</span>
+      </div>
+      <div id="receivers-way-list" class="receivers-way-list">
+        <p style="margin:6px 0 0;font-size:13px;color:var(--muted);">No other receiver accounts are sharing their location right now. Open <strong>Receiver Alerts</strong> on another device/account and tap <strong>Share My Live Location</strong>.</p>
+      </div>
+    </div>
+
+    <!-- Choose Destination Hospital -->
+    <div class="panel">
+      <h2 style="margin:0 0 2px;font-size:16.5px;">Choose destination hospital</h2>
+      <p style="margin:0;font-size:12.5px;color:var(--muted);">Search by hospital name or click <strong>Find hospitals</strong> near your GPS position.</p>
+      <div class="search-row">
+        <input type="text" id="hospital-search-input" class="search-input" placeholder="Hospital name, e.g. Apollo Hospital">
+        <button type="button" class="btn btn-red" id="hospital-search-btn">Search</button>
+      </div>
+      <div id="hospital-results" class="hospital-list hidden"></div>
+    </div>
+
+    <!-- Journey Controls -->
+    <div class="panel">
+      <div class="journey-header">
+        <div>
+          <h2>Journey controls</h2>
+          <p id="selected-dest-label">No destination selected</p>
+        </div>
+        <span class="badge badge-neutral" id="journey-state-badge">Standby</span>
+      </div>
+      <div class="journey-buttons">
+        <button type="button" class="btn btn-red" id="start-journey-btn" disabled>Start emergency journey</button>
+        <button type="button" class="btn btn-outline" id="complete-journey-btn" disabled>Complete journey</button>
+        <button type="button" class="btn btn-red-outline" id="cancel-journey-btn" disabled>Cancel emergency</button>
+        <button type="button" class="btn btn-outline" id="test-warning-btn">Send Test Warning</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: RECEIVER ALERTS + LIVE LOCATION + SIREN AUDIO ==================== -->
+  <section id="view-receiver" class="workspace hidden">
+    <!-- Active Siren Alert Banner -->
+    <div id="receiver-siren-banner" class="emergency-siren-banner hidden" role="alert">
+      <div>
+        <strong style="font-size:18px;display:block;" id="siren-banner-title">AMBULANCE ON THE WAY!</strong>
+        <span id="siren-banner-body" style="font-size:13.5px;">An emergency ambulance is approaching. Please clear the way safely.</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-light btn-sm" id="stop-siren-banner-btn">Mute / Stop Siren</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="profile-top">
+        <div>
+          <h2>Receiver Account &amp; Live Location Sharing</h2>
+          <p class="profile-sub" id="receiver-identity">Sign in with your Receiver email so the ambulance driver can see you on the map and alert you.</p>
+        </div>
+        <div class="profile-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="mute-toggle-btn">Audio: Active</button>
+          <button type="button" class="btn btn-red-outline btn-sm" id="receiver-logout-btn">Log out</button>
+        </div>
+      </div>
+
+      <div class="receiver-grid">
+        <!-- Left: Share Location + Audio/Notification Unlock -->
+        <div class="panel" style="box-shadow:none;background:#FAFBFD;">
+          <h3 style="margin:0 0 6px;">1. Share Location &amp; Enable Emergency Audio</h3>
+          <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);">
+            Share your live GPS so the Driver Map knows when you are in the 300 m way, and tap <strong>Enable Sound &amp; Notifications</strong> so the emergency siren + voice alert can play automatically.
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <button type="button" class="btn btn-red btn-sm" id="share-location-btn">Share My Live Location</button>
+            <button type="button" class="btn btn-outline btn-sm hidden" id="stop-share-location-btn">Stop Sharing</button>
+            <button type="button" class="btn btn-dark btn-sm" id="enable-audio-notif-btn">Enable Sound &amp; Notifications</button>
+            <button type="button" class="btn btn-outline btn-sm" id="test-siren-btn">Test Siren Audio</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="badge badge-neutral" id="rcv-share-badge">Location: Not Shared</span>
+            <span class="badge badge-neutral" id="rcv-audio-badge">Audio: Tap to Enable</span>
+            <span class="badge badge-neutral" id="rcv-notif-badge">Browser Notif: Off</span>
+          </div>
+        </div>
+
+        <!-- Right: Live Incoming Alerts -->
+        <div class="panel" style="box-shadow:none;background:#FAFBFD;">
+          <h3 style="margin:0 0 6px;">2. Incoming Ambulance Alerts (From Other Driver Accounts)</h3>
+          <p style="margin:0 0 10px;font-size:12.5px;color:var(--muted);">
+            Listening for live alerts from ambulance drivers every 2.5 seconds. Own-account driver alerts are automatically excluded.
+          </p>
+          <div id="receiver-feed">
+            <p style="font-size:13px;color:var(--muted);">No active emergency alerts right now.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const LS_KEYS = {
+        USER: 'sts_local_account',
+      };
+
+      const DEFAULT_CENTER = { lat: 13.0827, lng: 80.2707 };
+      const CORRIDOR_METERS = 300;
+
+      const state = {
+        role: 'receiver',
+        isRegister: false,
+        journeyMode: 'emergency',
+        journeyStatus: 'standby',
+        activeAlertId: null,
+        gpsPos: null,
+        receiverPos: null,
+        receiverWatchId: null,
+        receiverShareTimer: null,
+        selectedHospital: null,
+        routes: [],
+        selectedRouteIdx: 0,
+        routePathPoints: [],
+        mapsConfigured: false,
+        map: null,
+        startMarker: null,
+        destMarker: null,
+        hospitalMarkers: [],
+        receiverMarkers: [],
+        routePolylines: [],
+        corridorCircle: null,
+        otherReceivers: [],
+        quotaPlaces: 0,
+        quotaRoutes: 0,
+        // Emergency Audio Engine
+        audioUnlocked: false,
+        muted: false,
+        audioCtx: null,
+        sirenInterval: null,
+        lastPlayedAlertId: null,
+      };
+
+      const searchCache = new Map();
+      const routeCache = new Map();
+
+      const els = {
+        views: {
+          login: document.getElementById('view-login'),
+          driver: document.getElementById('view-driver'),
+          receiver: document.getElementById('view-receiver'),
+        },
+        navPills: document.querySelectorAll('.nav-pill'),
+        toast: document.getElementById('toast'),
+        dbWarn: document.getElementById('db-warning-bar'),
+        mapFallback: document.getElementById('map-fallback'),
+        fallbackTitle: document.getElementById('fallback-title'),
+        fallbackText: document.getElementById('fallback-text'),
+        mapSubtitle: document.getElementById('map-subtitle'),
+        routeSelect: document.getElementById('route-alternatives'),
+        kpiDist: document.getElementById('kpi-distance'),
+        kpiEta: document.getElementById('kpi-eta'),
+        kpiReceivers: document.getElementById('kpi-receivers'),
+        kpiGps: document.getElementById('kpi-gps'),
+        quotaPlaces: document.getElementById('quota-places'),
+        quotaRoutes: document.getElementById('quota-routes'),
+        receiversList: document.getElementById('receivers-way-list'),
+        totalReceiversBadge: document.getElementById('total-receivers-badge'),
+        hospitalInput: document.getElementById('hospital-search-input'),
+        hospitalResults: document.getElementById('hospital-results'),
+        selectedDestLabel: document.getElementById('selected-dest-label'),
+        journeyBadge: document.getElementById('journey-state-badge'),
+        startBtn: document.getElementById('start-journey-btn'),
+        completeBtn: document.getElementById('complete-journey-btn'),
+        cancelBtn: document.getElementById('cancel-journey-btn'),
+        driverStatusLine: document.getElementById('driver-status-line'),
+        receiverFeed: document.getElementById('receiver-feed'),
+        sirenBanner: document.getElementById('receiver-siren-banner'),
+        sirenTitle: document.getElementById('siren-banner-title'),
+        sirenBody: document.getElementById('siren-banner-body'),
+        muteToggleBtn: document.getElementById('mute-toggle-btn'),
+      };
+
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => els.toast.classList.add('hidden'), 3600);
+      }
+
+      function lsGet(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+      function lsSet(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      }
+
+      function getCurrentAccount() {
+        const acc = lsGet(LS_KEYS.USER, null);
+        if (acc && acc.email) return acc;
+        return { email: 'driver@seconds-to-save.local', role: 'driver' };
+      }
+
+      function haversineMeters(lat1, lng1, lat2, lng2) {
+        const R = 6371000;
+        const dLat = ((lat2 - lat1) * Math.PI) / 180;
+        const dLng = ((lng2 - lng1) * Math.PI) / 180;
+        const a =
+          Math.sin(dLat / 2) ** 2 +
+          Math.cos((lat1 * Math.PI) / 180) *
+            Math.cos((lat2 * Math.PI) / 180) *
+            Math.sin(dLng / 2) ** 2;
+        return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function minDistanceToCorridor(lat, lng) {
+        let best = Infinity;
+        if (state.gpsPos) {
+          best = Math.min(best, haversineMeters(state.gpsPos.lat, state.gpsPos.lng, lat, lng));
+        }
+        // Also check sampled points along the calculated route polyline
+        if (state.routePathPoints.length > 0) {
+          const step = Math.max(1, Math.floor(state.routePathPoints.length / 60));
+          for (let i = 0; i < state.routePathPoints.length; i += step) {
+            const pt = state.routePathPoints[i];
+            const d = haversineMeters(pt.lat(), pt.lng(), lat, lng);
+            if (d < best) best = d;
+          }
+        }
+        return best;
+      }
+
+      function formatDistance(meters) {
+        if (!Number.isFinite(meters)) return '—';
+        return meters < 1000 ? `${Math.round(meters)} m` : `${(meters / 1000).toFixed(2)} km`;
+      }
+
+      function formatDuration(dur) {
+        const sec = Number(String(dur || '').replace(/s$/i, ''));
+        if (!Number.isFinite(sec)) return '—';
+        const mins = Math.max(1, Math.round(sec / 60));
+        return mins < 60 ? `${mins} min` : `${Math.floor(mins / 60)} hr ${mins % 60} min`;
+      }
+
+      function isQuotaError(status, message) {
+        const text = `${status || ''} ${message || ''}`.toUpperCase();
+        return status === 429 || text.includes('RESOURCE_EXHAUSTED') || text.includes('OVER_QUERY_LIMIT') || text.includes('QUOTA');
+      }
+
+      // ================= EMERGENCY AUDIO (WEB AUDIO SIREN + VOICE) =================
+      function unlockAudio() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx && !state.audioCtx) {
+          state.audioCtx = new AudioCtx();
+        }
+        if (state.audioCtx && state.audioCtx.state === 'suspended') {
+          state.audioCtx.resume().catch(() => {});
+        }
+        state.audioUnlocked = true;
+        const badge = document.getElementById('rcv-audio-badge');
+        badge.textContent = state.muted ? 'Audio: Muted' : 'Audio: Ready';
+        badge.className = `badge ${state.muted ? 'badge-amber' : 'badge-green'}`;
+      }
+
+      function playSirenBurst() {
+        if (state.muted) return;
+        unlockAudio();
+        if (!state.audioCtx) return;
+
+        const now = state.audioCtx.currentTime;
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+        osc.type = 'sawtooth';
+        // Classic two-tone emergency ambulance siren sweep
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.linearRampToValueAtTime(920, now + 0.45);
+        osc.frequency.linearRampToValueAtTime(660, now + 0.9);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.08);
+        gain.gain.linearRampToValueAtTime(0.16, now + 0.82);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+
+        osc.connect(gain);
+        gain.connect(state.audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.96);
+      }
+
+      function speakEmergencyVoice(messageText) {
+        if (state.muted || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(
+            `Emergency alert! Ambulance approaching. ${messageText || 'Please clear the way safely.'}`
+          );
+          utter.rate = 1.02;
+          utter.pitch = 1.05;
+          utter.volume = 1.0;
+          window.speechSynthesis.speak(utter);
+        } catch {}
+      }
+
+      function startEmergencySiren(alert) {
+        if (state.muted) return;
+        stopEmergencySiren();
+        playSirenBurst();
+        speakEmergencyVoice(alert.message);
+        let cycles = 0;
+        state.sirenInterval = setInterval(() => {
+          cycles += 1;
+          if (state.muted || cycles > 12) {
+            stopEmergencySiren();
+            return;
+          }
+          playSirenBurst();
+          if (cycles % 4 === 0) speakEmergencyVoice(alert.message);
+        }, 1200);
+      }
+
+      function stopEmergencySiren() {
+        if (state.sirenInterval) {
+          clearInterval(state.sirenInterval);
+          state.sirenInterval = null;
+        }
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch {}
+        }
+      }
+
+      function updateMuteUI() {
+        els.muteToggleBtn.textContent = state.muted ? 'Audio: Muted' : 'Audio: Active';
+        const badge = document.getElementById('rcv-audio-badge');
+        if (state.audioUnlocked) {
+          badge.textContent = state.muted ? 'Audio: Muted' : 'Audio: Ready';
+          badge.className = `badge ${state.muted ? 'badge-amber' : 'badge-green'}`;
+        }
+      }
+
+      els.muteToggleBtn.addEventListener('click', () => {
+        state.muted = !state.muted;
+        if (state.muted) stopEmergencySiren();
+        updateMuteUI();
+      });
+
+      document.getElementById('stop-siren-banner-btn').addEventListener('click', () => {
+        stopEmergencySiren();
+        showToast('Emergency siren silenced.');
+      });
+
+      document.getElementById('enable-audio-notif-btn').addEventListener('click', async () => {
+        state.muted = false;
+        unlockAudio();
+        updateMuteUI();
+        if ('Notification' in window) {
+          const perm = await Notification.requestPermission();
+          const nb = document.getElementById('rcv-notif-badge');
+          nb.textContent = perm === 'granted' ? 'Browser Notif: Enabled' : `Browser Notif: ${perm}`;
+          nb.className = `badge ${perm === 'granted' ? 'badge-green' : 'badge-amber'}`;
+        }
+        showToast('Emergency siren, voice alerts, and browser notifications enabled.');
+      });
+
+      document.getElementById('test-siren-btn').addEventListener('click', () => {
+        state.muted = false;
+        unlockAudio();
+        updateMuteUI();
+        playSirenBurst();
+        speakEmergencyVoice('Test alert. Please clear the way safely.');
+      });
+
+      // ================= VIEW NAVIGATION & ACCOUNT SWITCHING =================
+      function switchView(name) {
+        Object.keys(els.views).forEach((k) => els.views[k].classList.toggle('hidden', k !== name));
+        els.navPills.forEach((p) => p.classList.toggle('active', p.dataset.view === name));
+        renderIdentities();
+      }
+      els.navPills.forEach((p) => p.addEventListener('click', () => switchView(p.dataset.view)));
+
+      const tabReceiver = document.getElementById('tab-receiver');
+      const tabDriver = document.getElementById('tab-driver');
+      function updateAuthLabels() {
+        tabReceiver.classList.toggle('active', state.role === 'receiver');
+        tabDriver.classList.toggle('active', state.role === 'driver');
+        const label = state.role === 'driver' ? 'Ambulance Driver' : 'Receiver';
+        document.getElementById('auth-heading').textContent = state.isRegister ? `Create ${label} Account` : 'Welcome Back';
+        document.getElementById('auth-submit-btn').textContent = state.isRegister ? 'Save Account' : 'Sign In';
+        document.getElementById('toggle-mode-btn').textContent = state.isRegister ? 'Back to Sign In' : 'Create Local Account';
+      }
+      tabReceiver.addEventListener('click', () => { state.role = 'receiver'; updateAuthLabels(); });
+      tabDriver.addEventListener('click', () => { state.role = 'driver'; updateAuthLabels(); });
+      document.getElementById('toggle-mode-btn').addEventListener('click', () => {
+        state.isRegister = !state.isRegister;
+        updateAuthLabels();
+      });
+      document.getElementById('toggle-pw-btn').addEventListener('click', () => {
+        const pw = document.getElementById('auth-password');
+        pw.type = pw.type === 'password' ? 'text' : 'password';
+      });
+      document.getElementById('auth-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('auth-email').value.trim().toLowerCase();
+        if (!email) return;
+        lsSet(LS_KEYS.USER, { email, role: state.role, savedAt: new Date().toISOString() });
+        state.lastPlayedAlertId = null;
+        showToast(`Signed in as ${email} (${state.role}).`);
+        switchView(state.role === 'driver' ? 'driver' : 'receiver');
+      });
+
+      function logout() {
+        stopEmergencySiren();
+        try { localStorage.removeItem(LS_KEYS.USER); } catch {}
+        switchView('login');
+      }
+      document.getElementById('driver-logout-btn').addEventListener('click', logout);
+      document.getElementById('receiver-logout-btn').addEventListener('click', logout);
+
+      function renderIdentities() {
+        const acc = getCurrentAccount();
+        document.getElementById('driver-identity').textContent = `Primary Duty Ambulance Driver (${acc.email})`;
+        document.getElementById('receiver-identity').textContent = `Receiver Account: ${acc.email} — receives alerts from OTHER driver accounts.`;
+      }
+
+      // ================= MODE SWITCHER =================
+      const modeEmergencyBtn = document.getElementById('mode-emergency-btn');
+      const modeNormalBtn = document.getElementById('mode-normal-btn');
+      function setJourneyMode(mode) {
+        state.journeyMode = mode;
+        modeEmergencyBtn.classList.toggle('active-emergency', mode === 'emergency');
+        modeNormalBtn.classList.toggle('active-normal', mode === 'normal');
+        els.startBtn.textContent = mode === 'emergency' ? 'Start emergency journey' : 'Start normal journey';
+      }
+      modeEmergencyBtn.addEventListener('click', () => setJourneyMode('emergency'));
+      modeNormalBtn.addEventListener('click', () => setJourneyMode('normal'));
+
+      // ================= GOOGLE MAPS =================
+      function showMapFallback(title, text) {
+        els.fallbackTitle.textContent = title;
+        els.fallbackText.textContent = text;
+        els.mapFallback.classList.remove('hidden');
+      }
+
+      function loadGoogleMaps(apiKey) {
+        if (!apiKey) return Promise.resolve(false);
+        return new Promise((resolve) => {
+          if (window.google && window.google.maps) {
+            initMapInstance();
+            resolve(true);
+            return;
+          }
+          window.gm_authFailure = () => {
+            showMapFallback(
+              'Google Maps auth or daily quota limit reached',
+              'Maps Demo Key allows 100 req/day per API. Live receiver alerts and audio still work.'
+            );
+          };
+          const existing = document.getElementById('gmaps-sdk-script');
+          if (existing) existing.remove();
+          const script = document.createElement('script');
+          script.id = 'gmaps-sdk-script';
+          script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&libraries=geometry`;
+          script.async = true;
+          script.defer = true;
+          script.onload = () => { initMapInstance(); resolve(true); };
+          script.onerror = () => {
+            showMapFallback('Unable to load Google Maps JavaScript API', 'Check connection or daily Demo Key limit.');
+            resolve(false);
+          };
+          document.head.appendChild(script);
+        });
+      }
+
+      function initMapInstance() {
+        if (!window.google || !window.google.maps) return;
+        els.mapFallback.classList.add('hidden');
+        state.map = new window.google.maps.Map(document.getElementById('google-map'), {
+          center: state.gpsPos || DEFAULT_CENTER,
+          zoom: 13,
+          mapTypeControl: false,
+          streetViewControl: false,
+        });
+        state.map.addListener('click', (e) => {
+          updateGpsPosition(e.latLng.lat(), e.latLng.lng(), 'Map Pin');
+          showToast('Ambulance origin updated on map (0 API calls).');
+        });
+        if (state.gpsPos) renderStartMarker();
+        if (state.selectedHospital) renderDestMarker();
+        renderOtherReceiversOnMap();
+      }
+
+      function renderStartMarker() {
+        if (!state.map || !window.google || !state.gpsPos) return;
+        if (!state.startMarker) {
+          state.startMarker = new window.google.maps.Marker({
+            position: state.gpsPos,
+            map: state.map,
+            label: 'A',
+            title: 'Ambulance Position',
+            zIndex: 20,
+          });
+        } else {
+          state.startMarker.setPosition(state.gpsPos);
+        }
+        if (!state.corridorCircle) {
+          state.corridorCircle = new window.google.maps.Circle({
+            strokeColor: '#EC0016',
+            strokeOpacity: 0.75,
+            strokeWeight: 1.5,
+            fillColor: '#EC0016',
+            fillOpacity: 0.12,
+            map: state.map,
+            center: state.gpsPos,
+            radius: CORRIDOR_METERS,
+          });
+        } else {
+          state.corridorCircle.setCenter(state.gpsPos);
+        }
+      }
+
+      function renderDestMarker() {
+        if (!state.map || !window.google || !state.selectedHospital) return;
+        const pos = { lat: state.selectedHospital.lat, lng: state.selectedHospital.lng };
+        if (!state.destMarker) {
+          state.destMarker = new window.google.maps.Marker({
+            position: pos,
+            map: state.map,
+            label: 'H',
+            title: state.selectedHospital.name,
+            zIndex: 18,
+          });
+        } else {
+          state.destMarker.setPosition(pos);
+        }
+      }
+
+      function clearReceiverMarkers() {
+        state.receiverMarkers.forEach((m) => m.setMap(null));
+        state.receiverMarkers = [];
+      }
+
+      function renderOtherReceiversOnMap() {
+        clearReceiverMarkers();
+        const enriched = state.otherReceivers.map((r) => {
+          const dist = minDistanceToCorridor(Number(r.lat), Number(r.lng));
+          return { ...r, distanceMeters: dist, inCorridor: dist <= CORRIDOR_METERS };
+        }).sort((a, b) => a.distanceMeters - b.distanceMeters);
+
+        const inWayCount = enriched.filter((r) => r.inCorridor).length;
+        els.kpiReceivers.textContent = String(inWayCount);
+        els.totalReceiversBadge.textContent = `${enriched.length} active receiver${enriched.length === 1 ? '' : 's'} (${inWayCount} in 300m)`;
+
+        // Render list of receivers in the way
+        els.receiversList.innerHTML = '';
+        if (enriched.length === 0) {
+          els.receiversList.innerHTML =
+            '<p style="margin:6px 0 0;font-size:13px;color:var(--muted);">No other receiver accounts are sharing their location right now. Open <strong>Receiver Alerts</strong> on another device/account and tap <strong>Share My Live Location</strong>.</p>';
+        } else {
+          enriched.forEach((r) => {
+            const row = document.createElement('div');
+            row.className = `receiver-row${r.inCorridor ? ' in-corridor' : ''}`;
+            const left = document.createElement('div');
+            const name = document.createElement('strong');
+            name.textContent = `${r.display_name || r.account_email} (${r.account_email})`;
+            const meta = document.createElement('small');
+            meta.textContent = `GPS: ${Number(r.lat).toFixed(5)}, ${Number(r.lng).toFixed(5)} • Distance: ${formatDistance(r.distanceMeters)}`;
+            left.append(name, meta);
+
+            const badge = document.createElement('span');
+            badge.className = `badge ${r.inCorridor ? 'badge-red' : 'badge-neutral'}`;
+            badge.textContent = r.inCorridor ? 'IN THE WAY (≤ 300m)' : 'Outside 300m';
+
+            row.append(left, badge);
+            els.receiversList.appendChild(row);
+
+            if (state.map && window.google) {
+              const marker = new window.google.maps.Marker({
+                position: { lat: Number(r.lat), lng: Number(r.lng) },
+                map: state.map,
+                label: r.inCorridor ? '!' : 'R',
+                title: `${r.display_name || r.account_email} — ${formatDistance(r.distanceMeters)}`,
+                zIndex: r.inCorridor ? 19 : 12,
+              });
+              state.receiverMarkers.push(marker);
+            }
+          });
+        }
+      }
+
+      function updateGpsPosition(lat, lng, label) {
+        state.gpsPos = { lat: Number(lat), lng: Number(lng) };
+        els.kpiGps.textContent = label || 'Live GPS';
+        els.mapSubtitle.textContent = `Ambulance GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)} (300 m alert corridor active).`;
+        if (state.map) {
+          renderStartMarker();
+          if (!state.selectedHospital) state.map.panTo(state.gpsPos);
+        }
+        renderOtherReceiversOnMap();
+        updateJourneyButtons();
+      }
+
+      // ================= DRIVER: POLL OTHER RECEIVERS FROM NEON =================
+      async function fetchOtherReceivers() {
+        const acc = getCurrentAccount();
+        try {
+          const res = await fetch(`/api?resource=receivers&exclude=${encodeURIComponent(acc.email)}`);
+          if (res.status === 503) {
+            els.dbWarn.classList.remove('hidden');
+            return;
+          }
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.success) {
+            els.dbWarn.classList.add('hidden');
+            state.otherReceivers = data.receivers || [];
+            renderOtherReceiversOnMap();
+          }
+        } catch {}
+      }
+
+      document.getElementById('refresh-receivers-btn').addEventListener('click', () => {
+        fetchOtherReceivers();
+        showToast('Refreshed active receivers.');
+      });
+
+      // ================= RECEIVER: SHARE LIVE LOCATION TO NEON =================
+      async function pushReceiverLocation(lat, lng) {
+        const acc = getCurrentAccount();
+        state.receiverPos = { lat, lng };
+        const badge = document.getElementById('rcv-share-badge');
+        try {
+          const res = await fetch('/api?resource=receivers', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: acc.email,
+              displayName: acc.email.split('@')[0],
+              lat,
+              lng,
+            }),
+          });
+          if (res.ok) {
+            badge.textContent = `Sharing Live: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+            badge.className = 'badge badge-green';
+          } else {
+            badge.textContent = 'Sync Error (Check DATABASE_URL)';
+            badge.className = 'badge badge-amber';
+          }
+        } catch {
+          badge.textContent = 'Offline / Sync Failed';
+          badge.className = 'badge badge-amber';
+        }
+      }
+
+      const shareLocBtn = document.getElementById('share-location-btn');
+      const stopShareBtn = document.getElementById('stop-share-location-btn');
+
+      shareLocBtn.addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          pushReceiverLocation(DEFAULT_CENTER.lat + 0.001, DEFAULT_CENTER.lng + 0.001);
+          showToast('Geolocation unavailable; sharing fallback Chennai location.');
+          return;
+        }
+        shareLocBtn.disabled = true;
+        shareLocBtn.textContent = 'Sharing Live GPS...';
+        stopShareBtn.classList.remove('hidden');
+
+        state.receiverWatchId = navigator.geolocation.watchPosition(
+          (pos) => pushReceiverLocation(pos.coords.latitude, pos.coords.longitude),
+          () => {
+            pushReceiverLocation(DEFAULT_CENTER.lat + 0.001, DEFAULT_CENTER.lng + 0.001);
+            showToast('GPS denied; sharing Chennai test position so Driver Map can see you.');
+          },
+          { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+        );
+
+        // Heartbeat every 6s so Neon keeps receiver active
+        if (state.receiverShareTimer) clearInterval(state.receiverShareTimer);
+        state.receiverShareTimer = setInterval(() => {
+          if (state.receiverPos) pushReceiverLocation(state.receiverPos.lat, state.receiverPos.lng);
+        }, 6000);
+        showToast('Live location sharing started! Ambulance drivers can now see you.');
+      });
+
+      stopShareBtn.addEventListener('click', async () => {
+        if (state.receiverWatchId !== null && navigator.geolocation) {
+          navigator.geolocation.clearWatch(state.receiverWatchId);
+          state.receiverWatchId = null;
+        }
+        if (state.receiverShareTimer) {
+          clearInterval(state.receiverShareTimer);
+          state.receiverShareTimer = null;
+        }
+        shareLocBtn.disabled = false;
+        shareLocBtn.textContent = 'Share My Live Location';
+        stopShareBtn.classList.add('hidden');
+        const acc = getCurrentAccount();
+        try { await fetch(`/api?resource=receivers&email=${encodeURIComponent(acc.email)}`, { method: 'DELETE' }); } catch {}
+        const badge = document.getElementById('rcv-share-badge');
+        badge.textContent = 'Location: Not Shared';
+        badge.className = 'badge badge-neutral';
+        showToast('Stopped sharing live location.');
+      });
+
+      // ================= RECEIVER: POLL LIVE ALERTS FROM OTHER ACCOUNTS =================
+      async function pollIncomingAlerts() {
+        const acc = getCurrentAccount();
+        try {
+          const res = await fetch(`/api?resource=alerts&email=${encodeURIComponent(acc.email)}`);
+          if (!res.ok) return;
+          const data = await res.json().catch(() => ({}));
+          const alerts = (data && data.alerts) || [];
+
+          if (alerts.length === 0) {
+            els.sirenBanner.classList.add('hidden');
+            stopEmergencySiren();
+            els.receiverFeed.innerHTML =
+              '<p style="font-size:13px;color:var(--muted);">No active emergency alerts from other driver accounts right now.</p>';
+            return;
+          }
+
+          const latest = alerts[0];
+          const distFromMe = state.receiverPos
+            ? formatDistance(haversineMeters(state.receiverPos.lat, state.receiverPos.lng, Number(latest.lat), Number(latest.lng)))
+            : 'Location not shared';
+
+          els.sirenTitle.textContent = `AMBULANCE ON THE WAY! (${latest.ambulance_id})`;
+          els.sirenBody.textContent = `${latest.message} — Destination: ${latest.destination} (Distance: ${distFromMe})`;
+          els.sirenBanner.classList.remove('hidden');
+
+          // Trigger siren + voice + Browser Notification once per new alert ID
+          if (state.lastPlayedAlertId !== latest.id) {
+            state.lastPlayedAlertId = latest.id;
+            startEmergencySiren(latest);
+            if ('Notification' in window && Notification.permission === 'granted') {
+              try {
+                new Notification('AMBULANCE ON THE WAY!', {
+                  body: `${latest.ambulance_id}: ${latest.message} → ${latest.destination}`,
+                  tag: latest.id,
+                  requireInteraction: true,
+                });
+              } catch {}
+            }
+          }
+
+          els.receiverFeed.innerHTML = '';
+          alerts.forEach((a) => {
+            const card = document.createElement('div');
+            card.className = 'alert-card-live';
+            const t = document.createElement('strong');
+            t.textContent = `AMBULANCE ON THE WAY! (${a.ambulance_id})`;
+            const m = document.createElement('div');
+            m.style.fontSize = '13px';
+            m.textContent = a.message;
+            const meta = document.createElement('small');
+            meta.textContent = `From: ${a.driver_email} • Destination: ${a.destination} • ETA: ${a.eta_text || '—'}`;
+            card.append(t, m, meta);
+            els.receiverFeed.appendChild(card);
+          });
+        } catch {}
+      }
+
+      // ================= HOSPITAL SEARCH & COMPUTE ROUTES =================
+      function clearHospitalMarkers() {
+        state.hospitalMarkers.forEach((m) => m.setMap(null));
+        state.hospitalMarkers = [];
+      }
+      function clearRoutePolylines() {
+        state.routePolylines.forEach((p) => p.setMap(null));
+        state.routePolylines = [];
+      }
+
+      async function searchPlacesNew(textQuery, biasCenter) {
+        const cacheKey = `${textQuery.toLowerCase()}@${biasCenter ? `${biasCenter.lat.toFixed(2)},${biasCenter.lng.toFixed(2)}` : 'none'}`;
+        if (searchCache.has(cacheKey)) return searchCache.get(cacheKey);
+        const body = { textQuery, maxResultCount: 6 };
+        if (biasCenter) {
+          body.locationBias = { circle: { center: { latitude: biasCenter.lat, longitude: biasCenter.lng }, radius: 10000 } };
+        }
+        state.quotaPlaces += 1;
+        els.quotaPlaces.textContent = String(state.quotaPlaces);
+
+        const res = await fetch('/api?resource=places', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const err = new Error(data?.error?.message || `HTTP ${res.status}`);
+          err.status = res.status;
+          throw err;
+        }
+        const results = (data.places || []).map((p) => ({
+          name: p.displayName?.text || textQuery,
+          address: p.formattedAddress || '',
+          lat: p.location?.latitude,
+          lng: p.location?.longitude,
+        })).filter((h) => Number.isFinite(h.lat) && Number.isFinite(h.lng));
+        searchCache.set(cacheKey, results);
+        return results;
+      }
+
+      function renderHospitalResults(list) {
+        clearHospitalMarkers();
+        els.hospitalResults.innerHTML = '';
+        if (!list || list.length === 0) {
+          els.hospitalResults.classList.add('hidden');
+          return;
+        }
+        els.hospitalResults.classList.remove('hidden');
+        list.forEach((h) => {
+          const item = document.createElement('div');
+          item.className = 'hospital-item';
+          const info = document.createElement('div');
+          const n = document.createElement('strong'); n.textContent = h.name;
+          const a = document.createElement('small'); a.textContent = h.address || `${h.lat.toFixed(5)}, ${h.lng.toFixed(5)}`;
+          info.append(n, a);
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'btn btn-red-outline btn-sm'; btn.textContent = 'Select';
+          item.append(info, btn);
+          item.addEventListener('click', () => selectHospital(h, item));
+          els.hospitalResults.appendChild(item);
+
+          if (state.map && window.google) {
+            const marker = new window.google.maps.Marker({ position: { lat: h.lat, lng: h.lng }, map: state.map, title: h.name });
+            marker.addListener('click', () => selectHospital(h, item));
+            state.hospitalMarkers.push(marker);
+          }
+        });
+      }
+
+      async function handleHospitalSearch(q) {
+        if (!q) return showToast('Enter a hospital name.');
+        if (!state.mapsConfigured) return showToast('Add GOOGLE_MAPS_API_KEY in Vercel Environment Variables and redeploy.');
+        try {
+          const results = await searchPlacesNew(q, state.gpsPos || DEFAULT_CENTER);
+          if (results.length === 0) showToast('No hospitals found.');
+          renderHospitalResults(results);
+        } catch (err) {
+          showToast(isQuotaError(err.status, err.message) ? 'Demo Key daily quota reached (100/day).' : `Search error: ${err.message}`);
+        }
+      }
+
+      document.getElementById('hospital-search-btn').addEventListener('click', () => handleHospitalSearch(els.hospitalInput.value.trim()));
+      document.getElementById('find-hospitals-btn').addEventListener('click', () => handleHospitalSearch('hospital'));
+
+      async function selectHospital(h, cardEl) {
+        state.selectedHospital = h;
+        els.hospitalResults.querySelectorAll('.hospital-item').forEach((el) => el.classList.remove('selected'));
+        if (cardEl) cardEl.classList.add('selected');
+        els.selectedDestLabel.textContent = `${h.name} — ${h.address || ''}`;
+        renderDestMarker();
+        updateJourneyButtons();
+        if (!state.gpsPos) updateGpsPosition(DEFAULT_CENTER.lat, DEFAULT_CENTER.lng, 'Fallback');
+        await calculateRoutes();
+      }
+
+      async function calculateRoutes() {
+        if (!state.gpsPos || !state.selectedHospital || !state.mapsConfigured) return;
+        const cacheKey = `${state.gpsPos.lat.toFixed(4)},${state.gpsPos.lng.toFixed(4)}->${state.selectedHospital.lat.toFixed(4)},${state.selectedHospital.lng.toFixed(4)}`;
+        if (routeCache.has(cacheKey)) return applyRoutes(routeCache.get(cacheKey));
+        try {
+          state.quotaRoutes += 1;
+          els.quotaRoutes.textContent = String(state.quotaRoutes);
+          const res = await fetch('/api?resource=routes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              origin: { location: { latLng: { latitude: state.gpsPos.lat, longitude: state.gpsPos.lng } } },
+              destination: { location: { latLng: { latitude: state.selectedHospital.lat, longitude: state.selectedHospital.lng } } },
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.routes?.length) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+          routeCache.set(cacheKey, data.routes);
+          applyRoutes(data.routes);
+        } catch (err) {
+          showToast(`Route error: ${err.message}`);
+        }
+      }
+
+      function applyRoutes(routes) {
+        state.routes = routes;
+        state.selectedRouteIdx = 0;
+        els.routeSelect.innerHTML = '';
+        routes.forEach((r, idx) => {
+          const opt = document.createElement('option');
+          opt.value = String(idx);
+          const distKm = r.distanceMeters ? `${(r.distanceMeters / 1000).toFixed(1)} km` : '—';
+          opt.textContent = `Route ${idx + 1}${r.description ? ` via ${r.description}` : ''} — ${distKm} (${formatDuration(r.duration)})`;
+          els.routeSelect.appendChild(opt);
+        });
+        els.routeSelect.disabled = false;
+        drawSelectedRoute();
+      }
+
+      function drawSelectedRoute() {
+        const route = state.routes[state.selectedRouteIdx];
+        if (!route) return;
+        els.kpiDist.textContent = route.distanceMeters ? `${(route.distanceMeters / 1000).toFixed(1)} km` : '—';
+        els.kpiEta.textContent = formatDuration(route.duration);
+        clearRoutePolylines();
+        state.routePathPoints = [];
+        if (!state.map || !window.google?.maps?.geometry?.encoding) return;
+
+        state.routes.forEach((r, idx) => {
+          if (!r.polyline?.encodedPolyline) return;
+          const path = window.google.maps.geometry.encoding.decodePath(r.polyline.encodedPolyline);
+          const isSelected = idx === state.selectedRouteIdx;
+          if (isSelected) state.routePathPoints = path;
+          const poly = new window.google.maps.Polyline({
+            path, geodesic: true,
+            strokeColor: isSelected ? (state.journeyMode === 'emergency' ? '#EC0016' : '#2563EB') : '#94A3B8',
+            strokeOpacity: isSelected ? 0.92 : 0.45,
+            strokeWeight: isSelected ? 6 : 4,
+            zIndex: isSelected ? 10 : 1,
+            map: state.map,
+          });
+          state.routePolylines.push(poly);
+          if (isSelected) {
+            const bounds = new window.google.maps.LatLngBounds();
+            path.forEach((pt) => bounds.extend(pt));
+            state.map.fitBounds(bounds);
+          }
+        });
+        renderOtherReceiversOnMap();
+      }
+
+      els.routeSelect.addEventListener('change', () => {
+        state.selectedRouteIdx = Number(els.routeSelect.value) || 0;
+        drawSelectedRoute();
+      });
+
+      // ================= DRIVER JOURNEY CONTROLS (NEON BROADCAST TO OTHER ACCOUNTS) =================
+      function updateJourneyButtons() {
+        const isActive = state.journeyStatus === 'active';
+        els.startBtn.disabled = !state.selectedHospital || isActive;
+        els.completeBtn.disabled = !isActive;
+        els.cancelBtn.disabled = !isActive;
+        const mapBadge = {
+          standby: ['Standby', 'badge-neutral'],
+          active: [state.journeyMode === 'emergency' ? 'Emergency Active' : 'Normal Active', state.journeyMode === 'emergency' ? 'badge-red' : 'badge-indigo'],
+          completed: ['Completed', 'badge-green'],
+          cancelled: ['Cancelled', 'badge-amber'],
+        };
+        const [label, cls] = mapBadge[state.journeyStatus] || mapBadge.standby;
+        els.journeyBadge.textContent = label;
+        els.journeyBadge.className = `badge ${cls}`;
+      }
+
+      async function sendCrossDeviceAlert(payload) {
+        const res = await fetch('/api?resource=alerts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        return data;
+      }
+
+      els.startBtn.addEventListener('click', async () => {
+        if (!state.selectedHospital) return;
+        const acc = getCurrentAccount();
+        const pos = state.gpsPos || DEFAULT_CENTER;
+        state.journeyStatus = 'active';
+        updateJourneyButtons();
+
+        if (state.journeyMode === 'emergency') {
+          try {
+            const res = await sendCrossDeviceAlert({
+              driverEmail: acc.email,
+              ambulanceId: 'TN-01-EM-0108',
+              destination: state.selectedHospital.name,
+              message: 'Emergency ambulance approaching within 300 m. Please clear the way safely.',
+              lat: pos.lat,
+              lng: pos.lng,
+              distance: els.kpiDist.textContent,
+              eta: els.kpiEta.textContent,
+            });
+            state.activeAlertId = res.alertId;
+            els.driverStatusLine.textContent = `Emergency alert sent to ${res.otherActiveReceivers} other active receiver account(s) (your own account excluded).`;
+            showToast(`Emergency alert broadcast to ${res.otherActiveReceivers} other receiver(s)!`);
+          } catch (err) {
+            showToast(`Alert error: ${err.message}`);
+          }
+        } else {
+          els.driverStatusLine.textContent = `Normal navigation active → ${state.selectedHospital.name}.`;
+          showToast('Normal journey started.');
+        }
+      });
+
+      async function endJourney(newStatus) {
+        state.journeyStatus = newStatus.toLowerCase();
+        updateJourneyButtons();
+        if (state.activeAlertId) {
+          try {
+            await sendCrossDeviceAlert({ action: 'update_status', alertId: state.activeAlertId, status: newStatus });
+          } catch {}
+          state.activeAlertId = null;
+        }
+        els.driverStatusLine.textContent = newStatus === 'COMPLETED' ? 'Journey completed.' : 'Emergency cancelled.';
+        showToast(newStatus === 'COMPLETED' ? 'Journey completed.' : 'Emergency cancelled.');
+      }
+      els.completeBtn.addEventListener('click', () => endJourney('COMPLETED'));
+      els.cancelBtn.addEventListener('click', () => endJourney('CANCELLED'));
+
+      document.getElementById('test-warning-btn').addEventListener('click', async () => {
+        const acc = getCurrentAccount();
+        const pos = state.gpsPos || DEFAULT_CENTER;
+        try {
+          const res = await sendCrossDeviceAlert({
+            driverEmail: acc.email,
+            ambulanceId: 'TN-01-EM-0108',
+            destination: state.selectedHospital ? state.selectedHospital.name : 'Apollo Hospital (Test)',
+            message: 'TEST EMERGENCY WARNING: Ambulance approaching. Please clear the way safely.',
+            lat: pos.lat,
+            lng: pos.lng,
+            distance: els.kpiDist.textContent,
+            eta: els.kpiEta.textContent,
+          });
+          state.activeAlertId = res.alertId;
+          showToast(`Test warning sent to ${res.otherActiveReceivers} OTHER receiver account(s)!`);
+        } catch (err) {
+          showToast(`Failed to send test warning: ${err.message}`);
+        }
+      });
+
+      // GPS & Key Bar controls
+      document.getElementById('use-gps-btn').addEventListener('click', () => {
+        if (!navigator.geolocation) return updateGpsPosition(DEFAULT_CENTER.lat, DEFAULT_CENTER.lng, 'Fallback');
+        els.kpiGps.textContent = 'Locating…';
+        navigator.geolocation.getCurrentPosition(
+          (p) => { updateGpsPosition(p.coords.latitude, p.coords.longitude, 'Live GPS'); showToast('Ambulance GPS locked.'); },
+          () => { updateGpsPosition(DEFAULT_CENTER.lat, DEFAULT_CENTER.lng, 'Fallback'); showToast('GPS denied; placed at Chennai default.'); },
+          { enableHighAccuracy: true, timeout: 8000 }
+        );
+      });
+      document.getElementById('disconnect-gps-btn').addEventListener('click', () => {
+        els.kpiGps.textContent = 'Not started';
+        showToast('GPS disconnected.');
+      });
+      // ================= BOOT =================
+      (async function boot() {
+        if (window.location.hash === '#receiver') switchView('receiver');
+        else if (window.location.hash === '#login') switchView('login');
+        else switchView('driver');
+
+        let envKey = '';
+        try {
+          const res = await fetch('/api?resource=config');
+          if (res.ok) {
+            const cfg = await res.json();
+            state.mapsConfigured = Boolean(cfg.mapsConfigured);
+            if (cfg.googleMapsApiKey) envKey = cfg.googleMapsApiKey;
+            if (cfg.dbConfigured === false) els.dbWarn.classList.remove('hidden');
+          }
+        } catch {}
+
+        if (envKey) {
+          loadGoogleMaps(envKey);
+        } else {
+          showMapFallback(
+            'Google Maps key not configured',
+            'Set GOOGLE_MAPS_API_KEY in Vercel Project Settings → Environment Variables and redeploy.'
+          );
+        }
+
+        renderIdentities();
+        updateJourneyButtons();
+
+        // Start cross-device live polling loops
+        fetchOtherReceivers();
+        pollIncomingAlerts();
+        setInterval(fetchOtherReceivers, 3000);
+        setInterval(pollIncomingAlerts, 2500);
+      })();
+    })();
+  </script>
+</body>
+</html>

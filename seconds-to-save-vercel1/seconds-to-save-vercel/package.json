@@ -1,0 +1,12 @@
+{
+  "name": "seconds-to-save-vercel",
+  "version": "2.0.0",
+  "private": true,
+  "description": "SECONDS TO SAVE — Google Maps 300m Emergency Corridor on Vercel + Neon PostgreSQL",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4"
+  }
+}
