@@ -1,0 +1,10 @@
+{
+  "name": "seconds-to-save-json",
+  "version": "3.0.0",
+  "private": true,
+  "description": "SECONDS TO SAVE — Zero-database Smart Ambulance Alert Service using JSON file storage + Google Maps on Vercel",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {}
+}
